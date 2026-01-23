@@ -1,7 +1,4 @@
-from sqlmodel import Field, SQLModel, create_engine
-
-# 1. Create tables to match GTFS
-# 2. Import GTFS data into tables
+from sqlmodel import Field, SQLModel
 
 # stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,zone_id,stop_url,location_type,parent_station,platform_code
 class Stops(SQLModel, table=True):
@@ -16,10 +13,3 @@ class Stops(SQLModel, table=True):
     location_type: int | None
     parent_station: str | None
     platform_code: str | None
-
-sqlite_file_name = "database.db"
-sqlite_url = f"sqlite:///{sqlite_file_name}"
-
-engine = create_engine(sqlite_url, echo=True) # TODO: remove echo in prod
-
-SQLModel.metadata.create_all(engine)
