@@ -1,0 +1,51 @@
+translink-display/
+  README.md
+  pyproject.toml
+  .env.example
+  docker-compose.yml              # optional (db, service)
+  scripts/
+    refresh_gtfs.sh               # download/unzip if needed
+  data/
+    gtfs/                         # raw .txt (or zipped feed)
+    cache/                        # cached RT responses, logs
+  backend/
+    app/
+      __init__.py
+      config.py                   # env vars, paths, stop_id, route filters
+      db/
+        __init__.py
+        models.py                 # SQLAlchemy models
+        schema.sql                # optional, if not using migrations
+        migrate.py                # or Alembic config
+        queries.py                # “next departures” query functions
+      gtfs_static/
+        __init__.py
+        importer.py               # parse txt -> db
+        validators.py             # feed sanity checks
+        service_calendar.py       # service_id active on date logic
+      gtfs_rt/
+        __init__.py
+        fetcher.py                # fetch protobuf
+        parser.py                 # protobuf decode -> internal objects
+        resolver.py               # map RT updates -> trips/stop_times
+      departures/
+        __init__.py
+        compute.py                # core: next departures for (stop_id, routes)
+        formatters.py             # convert to display-friendly lines
+        cache.py                  # TTL cache to avoid hammering RT
+      api/
+        __init__.py
+        main.py                   # FastAPI entrypoint
+        routes.py                 # /departures endpoint(s)
+    tests/
+      test_importer.py
+      test_departures.py
+  firmware/
+    esp32-display/
+      platformio.ini
+      src/
+        main.cpp
+        wifi.cpp
+        http_client.cpp
+        display.cpp
+        models.h                  # struct to hold parsed JSON
