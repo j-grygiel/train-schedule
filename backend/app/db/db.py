@@ -1,13 +1,28 @@
-from sqlmodel import SQLModel, create_engine
-from .models import Stops
+from sqlmodel import SQLModel, Session, create_engine
+from .models import Stop
+import csv
+from pathlib import Path
 
-# 1. Create tables to match GTFS
-# 2. Import GTFS data into tables
+BASE_DIR = Path(__file__).resolve().parents[3]
+STOP_PATH = BASE_DIR / "backend" / "app" / "db" / "data" / "SEQ_GTFS" / "stops.txt"
 
-sqlite_file_name = "database.db"
-sqlite_url = f"sqlite:///{sqlite_file_name}"
+SQLITE_PATH = BASE_DIR / "backend" / "app" / "db" / "data" / "database.db"
+SQLITE_URL = f"sqlite:///{SQLITE_PATH}"
 
-engine = create_engine(sqlite_url, echo=True) # TODO: remove echo in prod
+engine = create_engine(SQLITE_URL, echo=True) # TODO: remove echo in prod
+
+def create_stops():
+    """
+    Add stops to database from static SEQ_GTFS txt file.
+    """
+    with Session(engine) as session:
+        with open(STOP_PATH, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                stop = Stop(stop_id=row["stop_id"], stop_name=row["stop_name"], parent_station=row["parent_station"], platform_code=row["platform_code"])
+                session.add(stop)
+
+        session.commit()
 
 # metadata is an instance of a class MetaData.
 # Tables are registered in this metadata attribute when a class inherits form SQLModel and has table = True.
