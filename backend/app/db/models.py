@@ -1,4 +1,7 @@
 from sqlmodel import Field, SQLModel
+from datetime import date
+
+# TODO: add data validity constraints
 
 # stop_id,stop_code,stop_name,stop_desc,stop_lat,stop_lon,zone_id,stop_url,location_type,parent_station,platform_code
 class Stop(SQLModel, table=True):
@@ -21,3 +24,16 @@ class StopTime(SQLModel, table=True):
     arrival_seconds: int
     departure_seconds: int
     stop_id: str
+
+#service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date
+class Calendar(SQLModel, table=True):
+    service_id: str | None = Field(default=None, primary_key=True)
+    monday: bool
+    tuesday: bool
+    wednesday: bool
+    thursday: bool
+    friday: bool
+    saturday: bool
+    sunday: bool
+    start_date: date
+    end_date: date
